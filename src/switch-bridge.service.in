@@ -1,0 +1,21 @@
+[Unit]
+Description=PowerA Lic Pro Controller -> uinput bridge
+After=bluetooth.target
+Wants=bluetooth.target
+# Never give up: the rapid restarts while the controller is asleep would
+# otherwise trip systemd's default start-rate limit and stop the service.
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+Environment=PAD_MAC=@PAD_MAC@
+Environment=BRIDGE_CONF=/etc/classic_switch_bridge/config.json
+ExecStart=/usr/bin/python3 /usr/local/bin/classic_switch_bridge.py
+# When the controller is asleep the L2CAP connect fails and the script exits;
+# systemd waits RestartSec and tries again. Tapping a button lets the next
+# attempt connect and the bridge comes up.
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
